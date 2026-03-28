@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RetailPro | Grocery Management Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fc 0%, #eef2f8 100%);
+            font-family: "Inter", "Montserrat", sans-serif;
+            color: #1a2c3e;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(8px);
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(203, 213, 225, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 74px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: linear-gradient(145deg, #6366f1, #8b5cf6);
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 8px 16px -6px rgba(99, 102, 241, 0.3);
+        }
+
+        .brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1e293b, #2d3a4f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand small {
+            font-weight: 500;
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-left: 6px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            color: #475569;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-links a i {
+            margin-right: 8px;
+        }
+
+        .nav-links a.active {
+            color: #6366f1;
+            border-bottom-color: #6366f1;
+        }
+
+        .nav-links a:hover {
+            color: #1e293b;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f46e5;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 40px;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            max-width: 1440px;
+            margin: 32px auto;
+            padding: 0 32px;
+        }
+
+        /* Header */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .title-section h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #0f172a, #334155);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .title-section p {
+            color: #5b6e8c;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .date-badge {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 22px 24px;
+            transition: all 0.25s ease;
+            border: 1px solid #eef2ff;
+            box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-header h3 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #5b6e8c;
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+            opacity: 0.6;
+        }
+
+        .stat-value {
+            font-size: 2.7rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 12px 0 8px;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #475569;
+        }
+
+        .trend-neutral {
+            color: #f59e0b;
+        }
+
+        .alert-text {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        /* Charts Row */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 28px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid #eef2ff;
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.04);
+        }
+
+        .chart-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #6366f1;
+            padding-left: 14px;
+            color: #1e293b;
+        }
+
+        .chart-sub {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-left: 8px;
+            font-weight: 400;
+        }
+
+        canvas {
+            max-height: 260px;
+            width: 100%;
+        }
+
+        /* Products Table Section */
+        .products-section {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 32px;
+            border: 1px solid #eef2ff;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #10b981;
+            padding-left: 14px;
+        }
+
+        .products-table {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .stock-high {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .stock-medium {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .stock-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        .action-btn {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        /* Insight Section */
+        .insight-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 28px;
+            margin-top: 8px;
+        }
+
+        .insight-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px 24px;
+            border: 1px solid #eef2ff;
+        }
+
+        .insight-card h4 {
+            font-weight: 700;
+            margin-bottom: 18px;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #0f172a;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .product-rank {
+            font-weight: 800;
+            color: #6366f1;
+            background: #eef2ff;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .product-name {
+            font-weight: 600;
+        }
+
+        .product-sales {
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            align-items: center;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #f3e8ff, #ede9fe);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8b5cf6;
+        }
+
+        .activity-text {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .activity-time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            .insight-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .navbar {
+                padding: 12px 20px;
+                flex-wrap: wrap;
+                height: auto;
+            }
+            .nav-links {
+                gap: 20px;
+                flex-wrap: wrap;
+            }
+            .dashboard-container {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo-area">
+        <div class="logo-icon"><i class="fas fa-store"></i></div>
+        <div class="brand">GroceryPro <small>Smart Inventory</small></div>
+    </div>
+    <div class="nav-links">
+        <a href="#" class="active" data-section="dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="#" data-section="products"><i class="fas fa-box"></i> Products</a>
+        <a href="#" data-section="sales"><i class="fas fa-cash-register"></i> Sales</a>
+        <a href="#" data-section="inventory"><i class="fas fa-archive"></i> Inventory</a>
+    </div>
+    <div class="user-info">
+        <div class="avatar"><i class="fas fa-user-circle"></i></div>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+</nav>
+
+<main class="dashboard-container" id="mainContent">
+    <!-- Dashboard Content will be dynamically loaded -->
+</main>
+
+<script>
+    // Product Database with randomized stocks
+    const products = [
+        { id: 1, name: "Century Tuna", category: "Canned Goods", price: 32.50, stock: Math.floor(Math.random() * 50) + 10, unit: "can", sales: 145 },
+        { id: 2, name: "Purefoods Corned Beef", category: "Canned Goods", price: 45.00, stock: Math.floor(Math.random() * 40) + 5, unit: "can", sales: 98 },
+        { id: 3, name: "Argentina Corned Beef", category: "Canned Goods", price: 38.00, stock: Math.floor(Math.random() * 35) + 8, unit: "can", sales: 87 },
+        { id: 4, name: "San Marino Tuna", category: "Canned Goods", price: 42.00, stock: Math.floor(Math.random() * 45) + 12, unit: "can", sales: 112 },
+        { id: 5, name: "Pork Liempo", category: "Meats", price: 320.00, stock: Math.floor(Math.random() * 30) + 5, unit: "kg", sales: 67 },
+        { id: 6, name: "Chicken Breast", category: "Meats", price: 240.00, stock: Math.floor(Math.random() * 35) + 8, unit: "kg", sales: 89 },
+        { id: 7, name: "Beef Tenderloin", category: "Meats", price: 580.00, stock: Math.floor(Math.random() * 20) + 3, unit: "kg", sales: 43 },
+        { id: 8, name: "Pork Belly", category: "Meats", price: 350.00, stock: Math.floor(Math.random() * 25) + 4, unit: "kg", sales: 76 },
+        { id: 9, name: "Lucky Me Pancit Canton", category: "Noodles", price: 15.00, stock: Math.floor(Math.random() * 100) + 30, unit: "pack", sales: 234 },
+        { id: 10, name: "Nissin Ramen", category: "Noodles", price: 18.00, stock: Math.floor(Math.random() * 90) + 25, unit: "pack", sales: 198 },
+        { id: 11, name: "Mama Sita's Noodles", category: "Noodles", price: 22.00, stock: Math.floor(Math.random() * 80) + 20, unit: "pack", sales: 156 },
+        { id: 12, name: "Indomie Mi Goreng", category: "Noodles", price: 20.00, stock: Math.floor(Math.random() * 95) + 28, unit: "pack", sales: 187 },
+        { id: 13, name: "San Miguel Beer", category: "Beverages", price: 75.00, stock: Math.floor(Math.random() * 60) + 15, unit: "bottle", sales: 134 },
+        { id: 14, name: "Coca-Cola", category: "Beverages", price: 45.00, stock: Math.floor(Math.random() * 120) + 40, unit: "1.5L", sales: 278 },
+        { id: 15, name: "Bear Brand Milk", category: "Dairy", price: 28.00, stock: Math.floor(Math.random() * 70) + 20, unit: "pack", sales: 167 }
+    ];
+
+    // Calculate statistics
+    const totalRevenue = products.reduce((sum, p) => sum + (p.sales * p.price), 0);
+    const totalSales = products.reduce((sum, p) => sum + p.sales, 0);
+    const totalProducts = products.length;
+    const lowStockCount = products.filter(p => p.stock < 15).length;
+
+    // Category distribution
+    const categories = {};
+    products.forEach(p => {
+        categories[p.category] = (categories[p.category] || 0) + p.stock;
+    });
+
+    // Sales data for chart (last 7 days simulation)
+    const dailySales = [1250, 890, 1450, 2100, 1850, 2300, 1950];
+    const dailyLabels = ['Mar 22', 'Mar 23', 'Mar 24', 'Mar 25', 'Mar 26', 'Mar 27', 'Mar 28'];
+
+    // Top selling products
+    const topProducts = [...products].sort((a, b) => b.sales - a.sales).slice(0, 5);
+
+    // Recent activities
+    const activities = [
+        { icon: "fa-cash-register", text: "New sale: Pork Liempo - $320.00", time: "Today, 3:45 PM" },
+        { icon: "fa-plus-circle", text: "Stock updated: Lucky Me Noodles +50 units", time: "Today, 2:30 PM" },
+        { icon: "fa-truck", text: "New delivery: Canned Goods arrived", time: "Today, 10:15 AM" },
+        { icon: "fa-chart-line", text: "Sales target: 85% achieved this week", time: "Yesterday, 6:00 PM" },
+        { icon: "fa-exclamation-triangle", text: "Low stock alert: Beef Tenderloin", time: "Yesterday, 9:30 AM" }
+    ];
+
+    // Render Dashboard
+    function renderDashboard() {
+        const categoryData = Object.values(categories);
+        const categoryLabels = Object.keys(categories);
+        
+        const html = `
+            <div class="dashboard-header">
+                <div class="title-section">
+                    <h1>📊 Grocery Dashboard</h1>
+                    <p><i class="fas fa-chart-pie"></i> Real-time inventory & sales analytics</p>
+                </div>
+                <div class="date-badge">
+                    <i class="far fa-calendar-alt"></i> 
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <h3>Total Revenue</h3>
+                        <i class="fas fa-dollar-sign stat-icon"></i>
+                    </div>
+                    <div class="stat-value">$${totalRevenue.toLocaleString()}</div>
+                    <div class="stat-trend trend-neutral"><i class="fas fa-chart-line"></i> +12.5% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <h3>Total Sales</h3>
+                        <i class="fas fa-shopping-cart stat-icon"></i>
+                    </div>
+                    <div class="stat-value">${totalSales.toLocaleString()}</div>
+                    <div class="stat-trend"><i class="fas fa-check-circle"></i> Units sold</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <h3>Total Products</h3>
+                        <i class="fas fa-cubes stat-icon"></i>
+                    </div>
+                    <div class="stat-value">${totalProducts}</div>
+                    <div class="stat-trend"><i class="fas fa-box"></i> Active items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <h3 style="color:#dc2626;">Low Stock Alert</h3>
+                        <i class="fas fa-exclamation-triangle stat-icon" style="color:#dc2626;"></i>
+                    </div>
+                    <div class="stat-value alert-text">${lowStockCount}</div>
+                    <div class="stat-trend"><i class="fas fa-clock"></i> Items need restock</div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-line" style="color:#6366f1;"></i> 
+                        <span>Sales Trend</span>
+                        <span class="chart-sub">Revenue over the last 7 days</span>
+                    </div>
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <i class="fas fa-chart-pie" style="color:#f59e0b;"></i> 
+                        <span>Inventory by Category</span>
+                        <span class="chart-sub">Stock distribution</span>
+                    </div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <div class="products-section">
+                <div class="section-title">
+                    <i class="fas fa-list"></i>
+                    <span>Product Inventory Overview</span>
+                </div>
+                <div class="products-table">
+                    <table>
+                        <thead>
+                            <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            ${products.map(p => `
+                                <tr>
+                                    <td><strong>${p.name}</strong></td>
+                                    <td><span class="category-badge">${p.category}</span></td>
+                                    <td>$${p.price.toFixed(2)}</td>
+                                    <td>${p.stock} ${p.unit}</td>
+                                    <td><span class="stock-badge ${p.stock > 30 ? 'stock-high' : p.stock > 15 ? 'stock-medium' : 'stock-low'}">${p.stock > 30 ? 'In Stock' : p.stock > 15 ? 'Limited' : 'Critical'}</span></td>
+                                    <td><button class="action-btn" onclick="alert('Restock ${p.name}')">Restock</button></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="insight-section">
+                <div class="insight-card">
+                    <h4><i class="fas fa-trophy" style="color:#f59e0b;"></i> Top Selling Products</h4>
+                    ${topProducts.map((p, idx) => `
+                        <div class="product-item">
+                            <div class="product-info">
+                                <span class="product-rank">${idx + 1}</span>
+                                <span class="product-name">${p.name}</span>
+                            </div>
+                            <span class="product-sales">${p.sales} units sold</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="insight-card">
+                    <h4><i class="fas fa-clock" style="color:#6366f1;"></i> Recent Activity</h4>
+                    ${activities.map(act => `
+                        <div class="activity-item">
+                            <div class="activity-icon"><i class="fas ${act.icon}"></i></div>
+                            <div>
+                                <div class="activity-text">${act.text}</div>
+                                <div class="activity-time">${act.time}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('mainContent').innerHTML = html;
+        
+        // Initialize charts after DOM update
+        setTimeout(() => {
+            initCharts(categoryLabels, categoryData);
+        }, 100);
+    }
+
+    function initCharts(labels, data) {
+        // Sales Trend Chart
+        const ctxLine = document.getElementById('salesTrendChart')?.getContext('2d');
+        if(ctxLine) {
+            new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: dailySales,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#8b5cf6',
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        tension: 0.3,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        tooltip: { callbacks: { label: (ctx) => `Revenue: $${ctx.raw.toLocaleString()}` } },
+                        legend: { position: 'top', labels: { usePointStyle: true } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#eef2ff' }, ticks: { callback: (val) => '$' + val.toLocaleString() } }
+                    }
+                }
+            });
+        }
+
+        // Category Chart
+        const ctxPie = document.getElementById('categoryChart')?.getContext('2d');
+        if(ctxPie) {
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6'],
+                        borderWidth: 0,
+                        cutout: '60%',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} units` } }
+                    }
+                }
+            });
+        }
+    }
+
+    function renderProducts() {
+        alert("📦 Products Section - Browse all grocery items above in the inventory table!");
+    }
+
+    function renderSales() {
+        alert("💰 Sales Analytics\n\nTotal Revenue: $" + totalRevenue.toLocaleString() + "\nTotal Units Sold: " + totalSales.toLocaleString() + "\nTop Category: " + Object.entries(categories).sort((a,b) => b[1] - a[1])[0][0]);
+    }
+
+    function renderInventory() {
+        alert("📊 Inventory Summary\n\nTotal Products: " + totalProducts + "\nLow Stock Items: " + lowStockCount + "\nCategories: " + Object.keys(categories).join(", "));
+    }
+
+    // Navigation
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            
+            const section = this.getAttribute('data-section');
+            if(section === 'dashboard') renderDashboard();
+            else if(section === 'products') renderProducts();
+            else if(section === 'sales') renderSales();
+            else if(section === 'inventory') renderInventory();
+        });
+    });
+
+    // Set current date
+    const dateElem = document.getElementById('currentDate');
+    if(dateElem) {
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        dateElem.textContent = new Date().toLocaleDateString(undefined, options);
+    }
+
+    // Logout functionality
+    const logoutButton = document.getElementById('logoutBtn');
+    if(logoutButton) {
+        logoutButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            if(confirm("Are you sure you want to logout?")) {
+                window.location.href = 'index.html';
+            }
+        });
+    }
+
+    // Initial render
+    renderDashboard();
+</script>
+</body>
+</html>
